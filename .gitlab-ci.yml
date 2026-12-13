@@ -136,6 +136,11 @@ stylelint:
     - composer --working-dir=$CI_PROJECT_DIR require --dev --update-with-all-dependencies --no-interaction --no-progress "drush/drush:^15@RC"
     # `dr install` prints the password of the first account: keep it out of the log.
     - set -o pipefail && php $CI_PROJECT_DIR/vendor/bin/dr install standard --site-name="Web Editor Test" --password="$DRUPAL_ADMIN_PASS" -n | grep -v "^Password:"
+    # From Drupal 11.5 a fresh Standard site opens on /admin/welcome in the default admin
+    # theme; the suite reads the classic front end: Olivero, with /node as the front page.
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install olivero --yes
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:set system.theme default olivero -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:set system.site page.front /node -n
     # `dr install` names the first account admin; give it the suite's name.
     - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$u = \Drupal\user\Entity\User::load(1); $u->setUsername(getenv("DRUPAL_ADMIN_USER")); $u->setEmail(getenv("DRUPAL_ADMIN_MAIL")); $u->save();'
     # As of Drupal core 11.4, the Standard profile no longer ships any
@@ -155,6 +160,10 @@ stylelint:
     - php $CI_PROJECT_DIR/vendor/bin/dr user:create "$DRUPAL_AUTHENTICATED_USER" --mail="$DRUPAL_AUTHENTICATED_MAIL" --password="$DRUPAL_AUTHENTICATED_PASS"
     # `dr install` builds a SQLite site: Apache must own its database file.
     - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites
+    # The first requests of a fresh site build its caches and can outlast the browser's 30 s:
+    # warm the site up before the suite.
+    - curl -sS -o /dev/null --max-time 300 http://localhost/
+    - curl -sS -o /dev/null --max-time 300 http://localhost/user/login
     # ── Node.js 24 ──────────────────────────────────────────────────────────
     - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     - apt-get install -y nodejs
