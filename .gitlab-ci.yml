@@ -161,7 +161,9 @@ stylelint:
     # content types"). The test suite exercises node/add/page, so apply
     # core's own Basic page recipe to provision the "page" content type
     # (incl. its Body field) the same way a real 11.4 site build would.
-    - php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -n
+    # Drupal 12 core no longer ships the page_content_type recipe: apply the copy in
+    # tests/fixtures (the same Basic page, with a core Long text body) when core has none.
+    - R=$CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type; test -d $R || R=$CI_PROJECT_DIR/tests/fixtures/page_content_type; php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $R -n
     # ── Module install ──────────────────────────────────────────────────────
     - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webeditor --yes
     - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
