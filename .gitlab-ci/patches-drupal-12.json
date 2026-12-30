@@ -1,7 +1,0 @@
-{
-  "patches": {
-    "drupal/editor_advanced_link": {
-      "Issue #3597543: Automated Drupal 12 compatibility fixes for editor_advanced_link 2.3.x-dev": "https://raw.githubusercontent.com/webship/patches/refs/heads/patches/editor_advanced_link--2026-10-01--3597543--mr-56.patch"
-    }
-  }
-}
